@@ -1,10 +1,33 @@
 # Contributing to dotproperties
 
-Bug fixes, tests, documentation, compatibility findings, performance
-improvements, and simplifications are welcome. Please open an issue before
-adding public API or changing format behavior. Report vulnerabilities through
-[SECURITY.md](SECURITY.md), not a public issue.
-Participation is governed by [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
+Bug reports, fixes, tests, documentation, compatibility findings, performance
+improvements and simplifications are welcome. Participation is governed by
+[CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md); report vulnerabilities as
+[SECURITY.md](SECURITY.md) describes, not in a public issue.
+
+## Reporting a bug
+
+Open an issue with:
+
+- the versions of dotproperties, Python and the operating system, which this
+  prints:
+
+  ```console
+  python -c "import dotproperties, platform, sys; print(dotproperties.__version__, sys.version, platform.platform())"
+  ```
+
+- the smallest `.properties` input or mapping that shows the problem, as a
+  Python `str` or `bytes` literal so that whitespace, escapes and encoding
+  survive, and the call you made;
+- the result you expected, and what `java.util.Properties` produces if you
+  checked;
+- the complete traceback.
+
+## Proposing a change
+
+Open an issue before a pull request, for a fix as for a feature, so that the
+problem and the approach are agreed before the code. A pull request without an
+agreed issue may be closed.
 
 ## Development setup
 
@@ -16,13 +39,7 @@ cd dotproperties
 uv sync --locked
 ```
 
-The project supports Python 3.10 through 3.14, including free-threaded CPython
-3.14t, and uses Python 3.12 for local development. Continuous integration also
-tests the unreleased 3.15 and 3.15t previews. A JDK is optional locally; the
-interoperability suite runs in continuous integration with Eclipse Temurin 8,
-11, 17, 21, and 25.
-
-## Running checks
+Run the checks that CI runs before you push:
 
 ```console
 uv run --locked pytest
@@ -32,23 +49,38 @@ uv run --locked ty check
 uv build
 ```
 
-With a working `java` and `javac` on `PATH`, `uv run --locked pytest` also
-compiles and runs the Java reference used by the interoperability tests.
+With `java` and `javac` on `PATH`, `pytest` also runs the interoperability
+tests against the Java reference. CI runs them with Eclipse Temurin 8, 11, 17,
+21 and 25, and the other tests on Python 3.10 through 3.14, free-threaded
+3.14t, and the 3.15 previews.
 
-Add tests for observable behavior changes. Use Google-style docstrings for
-public APIs, keep supported Python and Java versions free of platform-specific
-path or shell assumptions, and include reproducible measurements with
-performance claims.
+## Code and tests
+
+- The package has no runtime dependencies and supports Python 3.10+ on Linux,
+  macOS and Windows; avoid platform-specific path or shell assumptions.
+- `java.util.Properties` defines the expected behavior; the interoperability
+  tests compare against it.
+- Public APIs have Google-style docstrings. Add a test for every observable
+  behavior change, and reproducible measurements for a performance claim.
+
+## Pull requests
+
+A pull request does one thing, fills in the pull request template, and
+includes tests, updated docstrings and README.md where the change shows, and
+an entry under `## [Unreleased]` in CHANGELOG.md for anything a user would
+notice. It is merged once CI passes and a maintainer approves it. By
+contributing, you agree that your contribution is licensed under the project's
+[MIT License](LICENSE).
 
 ## Releases
 
-`dotproperties` uses `X.Y.Z` versions. Before 1.0, increment the minor version
-for new public behavior or intentional compatibility changes and the patch
-version for backward-compatible fixes.
+Maintainers release `X.Y.Z` versions. Before 1.0, the minor version rises for
+new public behavior or intentional compatibility changes and the patch version
+for fixes.
 
-Every release starts with a pull request that updates `__version__` in
-`src/dotproperties/__init__.py` and moves the relevant changelog entries under
-`## [X.Y.Z] - YYYY-MM-DD`. After its required checks pass, tag the merge commit:
+A release pull request updates `__version__` in
+`src/dotproperties/__init__.py` and moves the changelog entries under
+`## [X.Y.Z] - YYYY-MM-DD`. After it merges, tag the merge commit:
 
 ```console
 git tag -a vX.Y.Z -m "vX.Y.Z"
@@ -59,6 +91,3 @@ The tag verifies the version and changelog, rebuilds and smoke-tests the
 distribution, publishes to PyPI through Trusted Publishing, and creates a
 GitHub release. Published PyPI files are immutable; correct a broken release
 with a new version.
-
-By contributing, you agree that your contribution is licensed under the
-project's [MIT License](LICENSE).
