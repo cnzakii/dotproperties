@@ -10,7 +10,6 @@ readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
-authors = [{ name = "zaki" }]
 dependencies = []
 keywords = ["configuration", "java", "java-properties", "parser", "properties", "python"]
 classifiers = [
@@ -58,7 +57,6 @@ path = "src/dotproperties/__init__.py"
 include = [
     "/CHANGELOG.md",
     "/CONTRIBUTING.md",
-    "/docs/knowledge",
     "/LICENSE",
     "/README.md",
     "/SECURITY.md",

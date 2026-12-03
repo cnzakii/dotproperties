@@ -1,62 +1,57 @@
 # dotproperties
 
-`dotproperties` is a zero-runtime-dependency Python package for the classic
-line-oriented Java Properties format.
+A zero-dependency, pure-Python reader and writer for the classic line-oriented
+`java.util.Properties` format. Contributor workflow lives in
+[CONTRIBUTING.md](CONTRIBUTING.md); this file adds what an agent needs on top.
 
-## Repository Map
+## Layout
 
-- `src/dotproperties/__init__.py`: four operations and package version metadata
-- `src/dotproperties/_parser.py`: chunk, line, entry, and escape parsing
+- `src/dotproperties/__init__.py`: public exports and `__version__`
+- `src/dotproperties/_parser.py`: chunk, line, key/value, and escape parsing
 - `src/dotproperties/_writer.py`: validation, ordering, and escaping
-- `tests/`: observable format and stream behavior
-- `docs/knowledge/`: source-based format, parser, Python, and packaging facts
+- `tests/`: format and stream behavior; `tests/interop/` holds the Java reference
 
-## Project Invariants
+## Scope
 
-- Keep runtime dependencies at zero unless a demonstrated requirement cannot be
-  met by the standard library.
-- Keep the public API to `load`, `loads`, `dump`, and `dumps` unless a new
-  Properties semantic requires caller control.
-- Treat `str` input as decoded text and byte input as ISO-8859-1.
-- Keep XML, defaults chains, interpolation, timestamp comments, and lossless
-  document editing out until explicitly requested.
+- The public API is `load`, `loads`, `dump`, and `dumps` over plain `dict`
+  values, like `json` and `tomllib`. Do not add a `Properties` class or other
+  stateful object.
+- Out of scope until explicitly requested: XML, defaults chains, `getProperty`
+  style accessors, interpolation, timestamp comments, and preserving comments
+  or layout when editing a document.
+- Runtime dependencies stay at zero.
+- `str` input is decoded text (Java `Reader`); `bytes` input is ISO-8859-1
+  (Java `InputStream`).
 
-## Compatibility
+## Java compatibility
 
-- Preserve Python 3.10 syntax and API compatibility on Linux, macOS, and
-  Windows. Use Python 3.12 for the default development environment.
-- Pass `str` or `bytes` command names to `shutil.which`; normalize
-  `os.PathLike` values first for Python 3.10 and 3.11 on Windows.
+- Follow the documented format as current OpenJDK implements it. Interop tests
+  run against Temurin 8 through 25.
+- Do not reproduce version-specific or implementation quirks, such as the
+  Java 8 `LineReader` treating a comment after an empty continuation as data,
+  or OpenJDK dropping an empty continuation only when CRLF ends the document.
 
-## Working Method
+## Engineering rules
 
-- Inspect affected files, callers, public exports, types, tests, and
-  configuration before changing a shared contract.
-- Check `docs/knowledge/` first for external facts. Verify mutable claims
-  against current primary sources, and keep specifications, official guidance,
-  observed implementation behavior, and project choices distinct.
-- Implement the smallest coherent change. Do not add adjacent formats,
-  compatibility layers, reports, or tooling without a current requirement.
-- Preserve bounded reads for file inputs. Test parser changes at the affected
-  chunk, line, key/value, and escape boundaries. Validate complete mappings
-  before writing so invalid input cannot leave a partial document.
-- Add the smallest test that protects changed observable behavior. Do not add
-  tests that only restate constants, annotations, or implementation spelling.
-- Inspect the final diff for scope drift, stale documentation, personal paths,
-  generated debris, and claims unsupported by the checks you ran.
+- Python 3.10 syntax and APIs; Linux, macOS, and Windows. Develop on 3.12.
+- `load()` reads in bounded chunks. Test parser changes at chunk, line,
+  key/value, and escape boundaries.
+- Validate the whole mapping before writing so bad input cannot leave a
+  partial document.
+- Make the smallest coherent change and add the smallest test that protects
+  the observable behavior. No tests that only restate constants or spelling.
+- Back performance claims with measurements.
+- Before finishing, check the diff for scope drift, stale docs, personal
+  names or paths, and claims the checks did not cover.
 
-## Code Review Rules
+## Reviews
 
-- Keep review tasks read-only unless the user also requests fixes.
-- Report a finding only when it has a precise location, a governing contract
-  or reproduction, a concrete consequence, consequence-based severity, and the
-  smallest credible resolution.
-- Do not report style preferences without a consequence, hypothetical risks
-  without a present boundary, or unmeasured performance concerns.
+- Stay read-only unless fixes are requested.
+- Report a finding only with a precise location, a reproduction or governing
+  rule, a concrete consequence, and the smallest credible fix. Skip style
+  preferences, hypothetical risks, and unmeasured performance concerns.
 
 ## Verification
-
-Run focused tests while editing, then run the complete gate:
 
 ```console
 uv run --locked pytest
