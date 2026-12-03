@@ -58,8 +58,9 @@ tests against the Java reference. CI runs them with Eclipse Temurin 8, 11, 17,
 
 - The package has no runtime dependencies and supports Python 3.10+ on Linux,
   macOS and Windows; avoid platform-specific path or shell assumptions.
-- `java.util.Properties` defines the expected behavior; the interoperability
-  tests compare against it.
+- `java.util.Properties`, as current OpenJDK implements its documented
+  format, defines the expected behavior; the interoperability tests compare
+  against it. Version-specific quirks are not reproduced.
 - Public APIs have Google-style docstrings. Add a test for every observable
   behavior change, and reproducible measurements for a performance claim.
 
