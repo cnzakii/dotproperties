@@ -39,7 +39,8 @@ cd dotproperties
 uv sync --locked
 ```
 
-Run the checks that CI runs before you push:
+The development interpreter is Python 3.12, pinned in `.python-version`. Run
+the checks that CI runs before you push:
 
 ```console
 uv run --locked pytest
@@ -50,45 +51,63 @@ uv build
 ```
 
 With `java` and `javac` on `PATH`, `pytest` also runs the interoperability
-tests against the Java reference. CI runs them with Eclipse Temurin 8, 11, 17,
-21 and 25, and the other tests on Python 3.10 through 3.14, free-threaded
-3.14t, and the 3.15 previews.
+tests (marker `interop`) against the Java reference; without them they skip.
+CI runs them with Eclipse Temurin 8, 11, 17, 21 and 25, and the other tests on
+Python 3.10 through 3.14, free-threaded 3.14t, and the 3.15 and 3.15t
+previews on Linux, plus Python 3.12 on Windows and macOS.
 
-## Code and tests
+## Design
 
-- The package has no runtime dependencies and supports Python 3.10+ on Linux,
-  macOS and Windows; avoid platform-specific path or shell assumptions.
-- `java.util.Properties`, as current OpenJDK implements its documented
-  format, defines the expected behavior; the interoperability tests compare
-  against it. Version-specific quirks are not reproduced.
-- Public APIs have Google-style docstrings. Add a test for every observable
-  behavior change, and reproducible measurements for a performance claim.
+- The public API is `load`, `loads`, `dump`, and `dumps` over plain `dict`
+  values, like `json` and `tomllib`. There is no `Properties` class or other
+  stateful object.
+- Out of scope unless an agreed issue asks for them: XML, defaults chains,
+  `getProperty` style accessors, interpolation, timestamp comments, and
+  preserving comments or layout when editing a document.
+- The package has no runtime dependencies and supports Python 3.10+ syntax and
+  APIs on Linux, macOS and Windows; avoid platform-specific path or shell
+  assumptions.
+- `str` input is decoded text, like a Java `Reader`; `bytes` input is
+  ISO-8859-1, like a Java `InputStream`.
+- `load()` reads the stream in bounded chunks, never all at once.
+- `dump()` and `dumps()` validate the whole mapping before writing, so bad
+  input cannot leave a partial document.
+- Public APIs have Google-style docstrings.
+
+## Java compatibility
+
+`java.util.Properties`, as current OpenJDK implements its documented format,
+defines the expected behavior. The interoperability tests compare against
+`tests/interop/JavaPropertiesReference.java` on Temurin 8 through 25.
+
+Version-specific or implementation quirks are not reproduced: for example, the
+Java 8 `LineReader` treating a comment after an empty continuation as data, or
+OpenJDK dropping an empty continuation only when CRLF ends the document.
+
+## Tests
+
+- Add the smallest test that protects each observable behavior change. Do not
+  add tests that only restate constants or spelling.
+- Parser changes are tested at chunk, line, key/value, and escape boundaries.
+- Tests that need Java carry the `interop` marker.
+
+## Performance
+
+Back a performance claim with reproducible measurements: the inputs, the
+commands, and the before and after results, on the same machine and Python
+version.
 
 ## Pull requests
 
 A pull request does one thing, fills in the pull request template, and
 includes tests, updated docstrings and README.md where the change shows, and
 an entry under `## [Unreleased]` in CHANGELOG.md for anything a user would
-notice. It is merged once CI passes and a maintainer approves it. By
-contributing, you agree that your contribution is licensed under the project's
-[MIT License](LICENSE).
+notice, a line or two each. It is merged once CI passes and a maintainer
+approves it.
 
-## Releases
+Releases are described in [RELEASING.md](RELEASING.md).
 
-Maintainers release `X.Y.Z` versions. Before 1.0, the minor version rises for
-new public behavior or intentional compatibility changes and the patch version
-for fixes.
+## License
 
-A release pull request updates `__version__` in
-`src/dotproperties/__init__.py` and moves the changelog entries under
-`## [X.Y.Z] - YYYY-MM-DD`. After it merges, tag the merge commit:
-
-```console
-git tag -a vX.Y.Z -m "vX.Y.Z"
-git push origin vX.Y.Z
-```
-
-The tag verifies the version and changelog, rebuilds and smoke-tests the
-distribution, publishes to PyPI through Trusted Publishing, and creates a
-GitHub release. Published PyPI files are immutable; correct a broken release
-with a new version.
+By contributing, you agree that your contribution is licensed under the
+project's [MIT License](LICENSE).

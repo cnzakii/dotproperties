@@ -174,7 +174,9 @@ files should write to a temporary file and perform an atomic replacement.
 
 The default development interpreter is Python 3.12. See
 [CONTRIBUTING.md](https://github.com/cnzakii/dotproperties/blob/main/CONTRIBUTING.md)
-for setup, checks, interoperability testing, and releases.
+for setup, checks, and interoperability testing, and
+[RELEASING.md](https://github.com/cnzakii/dotproperties/blob/main/RELEASING.md)
+for releases.
 Report suspected vulnerabilities through the
 [security policy](https://github.com/cnzakii/dotproperties/blob/main/SECURITY.md).
 Participation is governed by the
